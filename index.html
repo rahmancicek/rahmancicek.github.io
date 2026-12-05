@@ -54,6 +54,12 @@
 }
 @media(max-width:360px){.wrap{width:calc(100% - 28px)}.nav-cta{padding:7px 10px;font-size:10px}.links{font-size:11px}.card{padding:26px 18px}#iletisim .project-row{flex-wrap:wrap}#iletisim .project-row>div{flex-basis:70%}#iletisim .project-tag{max-width:100%;text-align:left}}
 </style>
+<style id="mobile-header-opacity">
+/* Keep the mobile navigation fully opaque while scrolling. */
+@media (max-width:760px){
+  body > header{background:#090909;opacity:1;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#anasayfa">RAHMAN ÇİÇEK<small>VISION · INNOVATION · FUTURE</small></a><nav class="links" aria-label="Ana menü"><a href="#anasayfa">Anasayfa</a><a href="#hakkimda">Hakkımda</a><a href="#sirket">Marka</a><a href="#projeler">Projeler</a></nav><button class="nav-cta" type="button" onclick="openNova()" aria-haspopup="dialog">NOVA ONE</button></div></header>
