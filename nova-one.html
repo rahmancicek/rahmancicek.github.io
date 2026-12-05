@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA ONE — Architecture & Construction Studio</title>
+<style>
+:root{--bg:#0b0c0e;--panel:#131519;--panel2:#191c21;--line:#292d34;--gold:#d5b36b;--muted:#9299a4;--text:#f1f1ed;--green:#8fc6a2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#1a1d22;color:var(--text);padding:9px 12px;border-radius:8px}button:hover{border-color:var(--gold)}button.active,.primary{background:var(--gold);color:#17130a;border-color:var(--gold);font-weight:700}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#0e1012}
+.brand{font-weight:800;letter-spacing:2px;color:var(--gold);font-size:18px}.brand small{display:block;font-size:9px;letter-spacing:2.3px;color:var(--muted);font-weight:500}
+.head-actions{display:flex;gap:8px;align-items:center}.status{color:var(--green);font-size:12px}
+main{display:grid;grid-template-columns:220px minmax(400px,1fr) 285px;height:calc(100vh - 64px);min-height:600px}
+aside{background:var(--panel);padding:16px;border-right:1px solid var(--line);overflow:auto}aside.right{border-right:0;border-left:1px solid var(--line)}
+.section-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:8px 0 12px}
+.project-name{font-size:17px;font-weight:700;margin-bottom:4px}.sub{color:var(--muted);font-size:12px}
+.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{min-height:62px;text-align:left;display:flex;flex-direction:column;gap:4px}.tool b{font-size:12px}.tool span{font-size:10px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:5px;margin:12px 0}.field label{font-size:11px;color:var(--muted)}input,select{background:#0d0f12;border:1px solid var(--line);color:var(--text);padding:9px;border-radius:7px;width:100%}
+.workspace{display:flex;flex-direction:column;min-width:0;background:#0e1013}.tabs{height:52px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid var(--line)}.tabs button{background:transparent;border:0;color:var(--muted)}.tabs button.active{background:#29251b;color:var(--gold)}
+.canvas-wrap{position:relative;flex:1;min-height:300px;background-color:#101216;background-image:radial-gradient(#292d34 1px,transparent 1px);background-size:20px 20px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}.canvas-hint{position:absolute;bottom:12px;left:14px;color:#777f8b;font-size:11px;pointer-events:none}
+.bottom-bar{height:42px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--muted);font-size:11px}
+.metric{background:var(--panel2);padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0}.metric strong{font-size:20px;color:var(--gold);display:block}.metric span{font-size:11px;color:var(--muted)}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metrics-grid .metric{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}.full{width:100%}.note{font-size:11px;color:var(--muted);line-height:1.5}.chat{height:210px;overflow:auto;background:#0d0f12;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}.bubble{padding:8px 9px;border-radius:8px;margin:6px 0;background:#1b1f25}.bubble.user{background:#29251b;color:#f3e5c4}.chat-row{display:flex;gap:6px;margin-top:8px}.chat-row input{min-width:0}.chat-row button{white-space:nowrap}.view3d{width:100%;height:100%;display:block}
+@media(max-width:1000px){main{grid-template-columns:190px minmax(300px,1fr)}aside.right{display:block;grid-column:1/-1}}
+@media(max-width:680px){header{padding:0 12px}.head-actions .status{display:none}main{display:flex;flex-direction:column;height:auto;min-height:calc(100vh - 64px)}aside.left{order:2;border:0;border-top:1px solid var(--line)}aside.right{order:3}.workspace{order:1;height:65vh;min-height:470px}.tool-grid{grid-template-columns:repeat(4,1fr)}.tool{min-height:52px;padding:6px}.tool span{display:none}.left .section-label{margin-top:4px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NOVA ONE<small>AI ARCHITECTURE & CONSTRUCTION STUDIO</small></div><div class="head-actions"><span class="status">Yerel çalışma alanı</span><button id="saveBtn">Projeyi kaydet</button><button class="primary" id="exportBtn">PNG dışa aktar</button></div></header>
+<main>
+<aside class="left">
+ <div class="section-label">AKTİF PROJE</div><div class="project-name">Yeni Proje</div><div class="sub">Genel amaçlı yapı tasarımı</div>
+ <div class="field"><label>Proje adı</label><input id="projectName" value="Yeni Proje"></div>
+ <div class="field"><label>Yapı türü</label><select id="buildingType"><option>Konut / Villa</option><option>Apartman</option><option>Ofis / Ticari</option><option>Endüstriyel yapı</option><option>Eğitim / Sağlık</option><option>Diğer</option></select></div>
+ <hr><div class="section-label">ÇİZİM ARAÇLARI</div>
+ <div class="tool-grid">
+  <button class="tool active" data-tool="select"><b>Seç</b><span>Öğe seç</span></button>
+  <button class="tool" data-tool="room"><b>Oda</b><span>Dikdörtgen oda</span></button>
+  <button class="tool" data-tool="wall"><b>Duvar</b><span>Serbest duvar</span></button>
+  <button class="tool" data-tool="door"><b>Kapı</b><span>Kapı yerleştir</span></button>
+  <button class="tool" data-tool="window"><b>Pencere</b><span>Pencere yerleştir</span></button>
+  <button class="tool" data-tool="erase"><b>Sil</b><span>Öğe sil</span></button>
+ </div>
+ <div class="field"><label>Izgara / ölçü adımı (metre)</label><select id="gridStep"><option value="0.1">0,10 m</option><option value="0.25">0,25 m</option><option value="0.5" selected>0,50 m</option><option value="1">1,00 m</option></select></div>
+ <div class="field"><label>Duvar yüksekliği (m)</label><input id="wallHeight" type="number" min="1" step=".1" value="2.8"></div>
+ <button class="full" id="clearBtn">Çizimi temizle</button>
+ <hr><div class="note">İpucu: Oda aracıyla çizim alanında sürükleyerek oda oluştur. Seç aracıyla odaları taşı. Kapı ve pencere araçlarıyla plana açıklık ekle.</div>
+</aside>
+<section class="workspace">
+ <nav class="tabs"><button class="active" data-view="2d">2D PLAN</button><button data-view="3d">3D ÖNİZLEME</button><button data-view="takeoff">METRAJ</button></nav>
+ <div class="canvas-wrap" id="canvasWrap"><canvas id="plan"></canvas><div class="canvas-hint" id="hint">2D çizim alanı · Sürükleyerek oda oluştur</div></div>
+ <div class="bottom-bar"><span id="coords">X: — · Y: —</span><span>Ölçek: 1 m = 50 px · Izgaraya yakalama açık</span><span id="count">0 öğe</span></div>
+</section>
+<aside class="right">
+ <div class="section-label">PROJE ÖZETİ</div>
+ <div class="metrics-grid">
+  <div class="metric"><strong id="areaMetric">0.0 m²</strong><span>Toplam taban alanı</span></div>
+  <div class="metric"><strong id="perimeterMetric">0.0 m</strong><span>Oda çevresi toplamı</span></div>
+  <div class="metric"><strong id="wallMetric">0.0 m²</strong><span>Tahmini duvar yüzeyi</span></div>
+  <div class="metric"><strong id="roomMetric">0</strong><span>Oda sayısı</span></div>
+ </div>
+ <hr><div class="section-label">NOVA AI ASİSTAN</div>
+ <div class="chat" id="chat"><div class="bubble">Merhaba! Ben NOVA. İhtiyacını tarif et; yerleşim, alan hesabı ve tasarım fikirleri konusunda yardımcı olayım.</div><div class="bubble">Örnek: “120 m² tek katlı, 3 yatak odalı bir konut planı istiyorum.”</div></div>
+ <div class="chat-row"><input id="aiInput" placeholder="Projenizi tarif edin..."><button class="primary" id="askBtn">Gönder</button></div>
+ <hr><div class="section-label">SEÇİLİ ÖĞE</div><div id="selectionInfo" class="note">Henüz bir öğe seçilmedi.</div>
+ <p class="note">NOVA AI bu prototipte yerel öneriler üretir. Gerçek yapay zekâ bağlantısı sonraki entegrasyon aşamasında eklenecektir.</p>
+</aside>
+</main>
+<script>
+const canvas=document.getElementById('plan'),ctx=canvas.getContext('2d'),wrap=document.getElementById('canvasWrap');
+let items=[],tool='select',view='2d',drag=null,selected=null,scale=50,origin={x:90,y:80};
+const $=id=>document.getElementById(id), step=()=>Number($('gridStep').value)||.5, snap=v=>Math.round(v/step())*step();
+function resize(){let r=wrap.getBoundingClientRect(),d=devicePixelRatio||1;canvas.width=r.width*d;canvas.height=r.height*d;canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(d,0,0,d,0,0);draw()}
+window.addEventListener('resize',resize);
+function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-origin.x)/scale,y:(e.clientY-r.top-origin.y)/scale}}
+function screen(x,y){return {x:origin.x+x*scale,y:origin.y+y*scale}}
+function draw(){if(view!=='2d')return;let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#242932';ctx.lineWidth=1;for(let x=origin.x% (scale*step());x<w;x+=scale*step()){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=origin.y%(scale*step());y<h;y+=scale*step()){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ items.forEach((it,i)=>{let p=screen(it.x,it.y);ctx.save();if(it.type==='room'){ctx.fillStyle='rgba(213,179,107,.09)';ctx.strokeStyle=i===selected?'#fff0bd':'#d5b36b';ctx.lineWidth=i===selected?3:2;ctx.fillRect(p.x,p.y,it.w*scale,it.h*scale);ctx.strokeRect(p.x,p.y,it.w*scale,it.h*scale);ctx.fillStyle='#e9d7ad';ctx.font='12px Arial';ctx.fillText(it.name||'Oda',p.x+8,p.y+18);ctx.fillStyle='#8f969f';ctx.font='10px Arial';ctx.fillText((it.w*it.h).toFixed(1)+' m²',p.x+8,p.y+33)}
+ else if(it.type==='wall'){let q=screen(it.x2,it.y2);ctx.strokeStyle='#e2e4e7';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+ else{ctx.strokeStyle=it.type==='door'?'#d5b36b':'#85b9d2';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+(it.type==='door'?0.9:1.2)*scale,p.y);ctx.stroke();if(it.type==='door'){ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,.9*scale,0,Math.PI/2);ctx.stroke()}}
+ ctx.restore()});
+ if(drag&&drag.type==='room'){let a=screen(drag.x,drag.y),b=screen(drag.x2,drag.y2);ctx.strokeStyle='#fff';ctx.setLineDash([5,4]);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.setLineDash([])}
+}
+function update(){let rooms=items.filter(x=>x.type==='room'),area=rooms.reduce((s,r)=>s+r.w*r.h,0),per=rooms.reduce((s,r)=>s+2*(r.w+r.h),0),height=Number($('wallHeight').value)||2.8; $('areaMetric').textContent=area.toFixed(1)+' m²';$('perimeterMetric').textContent=per.toFixed(1)+' m';$('wallMetric').textContent=(per*height).toFixed(1)+' m²';$('roomMetric').textContent=rooms.length;$('count').textContent=items.length+' öğe';$('selectionInfo').textContent=selected==null?'Henüz bir öğe seçilmedi.':`${items[selected].type.toUpperCase()} · ${items[selected].type==='room'?items[selected].w.toFixed(2)+' × '+items[selected].h.toFixed(2)+' m':''}`;draw()}
+function hit(p){for(let i=items.length-1;i>=0;i--){let it=items[i];if(it.type==='room'&&p.x>=it.x&&p.x<=it.x+it.w&&p.y>=it.y&&p.y<=it.y+it.h)return i;if(it.type!=='room'&&Math.hypot(p.x-it.x,p.y-it.y)<.6)return i}return null}
+canvas.addEventListener('pointerdown',e=>{if(view!=='2d')return;let p=pos(e),x=snap(p.x),y=snap(p.y);if(tool==='room'||tool==='wall'){drag={type:tool,x,y,x2:x,y2:y};canvas.setPointerCapture(e.pointerId)}else if(tool==='door'||tool==='window'){items.push({type:tool,x,y});selected=items.length-1;update()}else if(tool==='erase'){let i=hit(p);if(i!=null)items.splice(i,1);selected=null;update()}else{selected=hit(p);if(selected!=null&&items[selected].type==='room')drag={type:'move',index:selected,ox:p.x-items[selected].x,oy:p.y-items[selected].y};update()}});
+canvas.addEventListener('pointermove',e=>{let p=pos(e);$('coords').textContent=`X: ${p.x.toFixed(2)} m · Y: ${p.y.toFixed(2)} m`;if(!drag)return;if(drag.type==='move'){let it=items[drag.index];it.x=snap(p.x-drag.ox);it.y=snap(p.y-drag.oy)}else{drag.x2=snap(p.x);drag.y2=snap(p.y)}draw()});
+canvas.addEventListener('pointerup',()=>{if(!drag)return;if(drag.type==='room'||drag.type==='wall'){let w=drag.x2-drag.x,h=drag.y2-drag.y;if(drag.type==='room'&&Math.abs(w)>.1&&Math.abs(h)>.1){items.push({type:'room',x:Math.min(drag.x,drag.x2),y:Math.min(drag.y,drag.y2),w:Math.abs(w),h:Math.abs(h),name:'Oda '+(items.filter(x=>x.type==='room').length+1)});selected=items.length-1}else if(drag.type==='wall'&&(Math.abs(w)+Math.abs(h))>.1){items.push({type:'wall',x:drag.x,y:drag.y,x2:drag.x2,y2:drag.y2})}}drag=null;update()});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===b));$('hint').textContent=({room:'Sürükleyerek dikdörtgen oda oluştur',wall:'Başlangıç ve bitiş noktalarını seçerek duvar çiz',door:'Kapı yerleştirmek için plana tıkla',window:'Pencere yerleştirmek için plana tıkla',erase:'Silmek istediğin öğeye tıkla',select:'Öğe seçmek veya odayı taşımak için tıkla'})[tool]});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));renderView()});
+function renderView(){let old=canvas,box=$('canvasWrap');old.style.display=view==='2d'?'block':'none';let prior=document.getElementById('generatedView');if(prior)prior.remove();if(view==='2d'){$('hint').style.display='block';draw();return}$('hint').style.display='none';let el=document.createElement('div');el.id='generatedView';el.style.cssText='position:absolute;inset:0;overflow:auto;padding:22px;color:#ddd';box.appendChild(el);
+ if(view==='3d'){el.innerHTML='<h3 style="color:#d5b36b">3D KÜTLE ÖNİZLEMESİ</h3><p style="color:#9299a4;font-size:12px">Şematik izometrik görünüm · Ön tasarım amaçlıdır</p>';let svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 800 480');svg.style.cssText='width:100%;height:calc(100% - 60px);min-height:280px';let rooms=items.filter(x=>x.type==='room');rooms.forEach((r,i)=>{let x=170+r.x*35,y=240+r.y*20,w=r.w*35,h=r.h*20,z=Number($('wallHeight').value)*35;let poly=(pts,fill)=>{let p=document.createElementNS(svg.namespaceURI,'polygon');p.setAttribute('points',pts);p.setAttribute('fill',fill);p.setAttribute('stroke','#d5b36b');p.setAttribute('stroke-width','2');svg.appendChild(p)};poly(`${x},${y} ${x+w},${y- h/2} ${x+w},${y-h/2-z} ${x},${y-z}`, '#6d5b39');poly(`${x},${y} ${x+w},${y-h/2} ${x+w+45},${y+h/2} ${x+45},${y+h}`, '#8d7445');poly(`${x},${y} ${x+45},${y+h} ${x+45},${y+h-z} ${x},${y-z}`, '#4d422f');let t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',x+12);t.setAttribute('y',y+25);t.setAttribute('fill','#fff');t.textContent=r.name;svg.appendChild(t)});el.appendChild(svg);if(!rooms.length)el.innerHTML+='<p>3D önizleme için önce 2D sekmesinde en az bir oda çizin.</p>'}
+ if(view==='takeoff'){let rooms=items.filter(x=>x.type==='room'),height=Number($('wallHeight').value)||2.8,rows=rooms.map(r=>`<tr><td>${r.name}</td><td>${r.w.toFixed(2)} × ${r.h.toFixed(2)} m</td><td>${(r.w*r.h).toFixed(2)} m²</td><td>${(2*(r.w+r.h)).toFixed(2)} m</td><td>${(2*(r.w+r.h)*height).toFixed(2)} m²</td></tr>`).join('');el.innerHTML=`<h3 style="color:#d5b36b">ÖN METRAJ RAPORU</h3><p style="color:#9299a4;font-size:12px">Oda geometrilerinden otomatik hesaplanan yaklaşık değerler</p><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th>Mahall</th><th>Ölçü</th><th>Taban</th><th>Çevre</th><th>Duvar yüzeyi*</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Henüz oda çizilmedi.</td></tr>'}</tbody></table><p style="color:#9299a4;font-size:11px;margin-top:18px">* Duvar yüzeyi çevre × duvar yüksekliği yaklaşımıdır. Kapı/pencere boşlukları düşülmemiştir. Beton, donatı ve kesin malzeme miktarı bu prototipte hesaplanmaz.</p>`}
+}
+$('clearBtn').onclick=()=>{if(confirm('Tüm çizim silinsin mi?')){items=[];selected=null;update()}};
+$('wallHeight').onchange=update;
+$('saveBtn').onclick=()=>{let data={name:$('projectName').value,type:$('buildingType').value,height:$('wallHeight').value,items};localStorage.setItem('nova-one-project',JSON.stringify(data));alert('Proje bu tarayıcıya kaydedildi.')};
+function load(){try{let d=JSON.parse(localStorage.getItem('nova-one-project'));if(d){$('projectName').value=d.name||'Yeni Proje';$('buildingType').value=d.type||'Konut / Villa';$('wallHeight').value=d.height||2.8;items=d.items||[]}}catch(e){}}
+$('exportBtn').onclick=()=>{if(view!=='2d'){view='2d';document.querySelector('[data-view="2d"]').click()}let a=document.createElement('a');a.download='nova-one-plan.png';a.href=canvas.toDataURL('image/png');a.click()};
+function chat(msg,cls=''){let d=document.createElement('div');d.className='bubble '+cls;d.textContent=msg;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight}
+function ask(){let q=$('aiInput').value.trim();if(!q)return;chat(q,'user');$('aiInput').value='';let m=q.toLocaleLowerCase('tr');let rooms=items.filter(x=>x.type==='room'),total=rooms.reduce((s,r)=>s+r.w*r.h,0);let ans;if(/alan|metraj|kaç.*metre|m²/.test(m))ans=`Mevcut çizimde ${rooms.length} oda ve toplam ${total.toFixed(2)} m² taban alanı bulunuyor. Sağdaki metraj sekmesinden oda bazında çevre ve yaklaşık duvar yüzeyini inceleyebilirsin.`;else if(/oda|yatak|salon|mutfak|banyo|plan/.test(m))ans='Önce ihtiyaç programını netleştirelim: yapı türü, hedef toplam alan, kat sayısı ve istediğin oda sayısı. Bu prototipte planı çizim araçlarıyla oluşturabilirsin; sonraki sürümde metinle otomatik plan üretimi eklenecek.';else ans='Bu prototipte alan/metraj sorularını mevcut çizim üzerinden yanıtlayabiliyorum. Daha gelişmiş tasarım önerileri ve otomatik çizim için gerçek AI servisi entegrasyonu sonraki geliştirme aşamasında yapılacak.';setTimeout(()=>chat(ans),180)}
+$('askBtn').onclick=ask;$('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+load();resize();update();
+</script>
+</body></html>
